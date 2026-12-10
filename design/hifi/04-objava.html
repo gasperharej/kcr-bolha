@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>04 — Objava oglasa (korak 1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 384px; gap: 32px; align-items: start; padding: 24px 0 56px; }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .step { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .9375rem; color: var(--text-subtle); }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--border-strong); background: var(--surface); font-size: .875rem; }
+  .step.on { color: var(--text); }
+  .step.on .step-num { background: var(--primary-700); border-color: var(--primary-700); color: #fff; }
+  .step-line { width: 64px; height: 2px; background: var(--border-strong); }
+  .form { padding: 32px; display: flex; flex-direction: column; gap: 28px; }
+  .type-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .type-card { display: flex; gap: 12px; padding: 16px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  .type-card.on { border-color: var(--primary-700); background: var(--primary-50); box-shadow: var(--focus); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .counter { margin-left: auto; font-size: .8125rem; color: var(--text-subtle); }
+  .suggest { display: flex; flex-direction: column; gap: 8px; }
+  .suggest-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border-strong); border-radius: var(--radius); font-size: .9375rem; }
+  .suggest-item.on { border-color: var(--primary-700); background: var(--primary-50); }
+  .suggest-item .path { color: var(--text-muted); }
+  .form-foot { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; border-top: 1px solid var(--border); background: #FBFCFD; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .preview .photo { height: 200px; border-radius: var(--radius) var(--radius) 0 0; }
+  .bike-photo { color: #64748B; }
+  .checklist { display: flex; flex-direction: column; gap: 10px; font-size: .875rem; }
+  .checklist > div { display: flex; align-items: center; gap: 10px; }
+  .ok { width: 20px; height: 20px; border-radius: 50%; background: var(--primary-700); color: #fff; display: grid; place-items: center; flex: none; }
+  .todo { width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed var(--border-strong); flex: none; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="#"><span class="logo-mark">o</span>oglasnik</a>
+    <nav class="nav">
+      <span class="t-small muted" style="margin-right:8px">Osnutek shranjen ob 14:32</span>
+      <a class="btn btn-secondary" href="#"><span class="i" data-i="x"></span>Prekliči objavo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="row between" style="padding-top: 32px">
+    <div class="col gap-4">
+      <h1 class="t-h1">Objavi oglas</h1>
+      <span class="t-body muted">Korak 1 od 3 · Polja z <span style="color:var(--error);font-weight:700">*</span> so obvezna, ostala lahko izpolniš pozneje.</span>
+    </div>
+    <ol class="stepper" aria-label="Koraki objave">
+      <li class="step on"><span class="step-num">1</span>Osnovni podatki</li>
+      <span class="step-line"></span>
+      <li class="step"><span class="step-num">2</span>Fotografije</li>
+      <span class="step-line"></span>
+      <li class="step"><span class="step-num">3</span>Pregled in objava</li>
+    </ol>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <div class="form">
+        <!-- Type -->
+        <div class="field" style="gap:10px">
+          <span class="label">Kaj želiš narediti?<span class="req">*</span></span>
+          <div class="type-cards" role="radiogroup">
+            <div class="type-card on"><span class="dot on"></span><div class="col gap-4"><span class="t-h3">Prodam</span><span class="t-small muted">Ponujam predmet za plačilo</span></div></div>
+            <div class="type-card"><span class="dot"></span><div class="col gap-4"><span class="t-h3">Kupim</span><span class="t-small muted">Iščem predmet, ki ga želim kupiti</span></div></div>
+            <div class="type-card"><span class="dot"></span><div class="col gap-4"><span class="t-h3">Podarim</span><span class="t-small muted">Predmet dam brezplačno</span></div></div>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div class="field">
+          <label class="label">Naslov oglasa<span class="req">*</span></label>
+          <span class="help">Napiši, kaj prodajaš: znamka, model in ključna lastnost. Naslov kupci vidijo v rezultatih iskanja.</span>
+          <div class="input focus"><span>Mestno kolo Rog Ljubljana, 28", 3 prestave</span><span class="counter">42 / 70</span></div>
+        </div>
+
+        <!-- Category suggestions -->
+        <div class="field" style="gap:10px">
+          <span class="label">Kategorija<span class="req">*</span></span>
+          <span class="help">Predlagali smo kategorije glede na naslov. Izberi najustreznejšo.</span>
+          <div class="suggest" role="radiogroup">
+            <div class="suggest-item on"><span class="dot on"></span><span><span class="path">Šport in prosti čas › Kolesa ›</span> <strong>Mestna kolesa</strong></span><span class="badge badge-sell" style="margin-left:auto">Predlagano</span></div>
+            <div class="suggest-item"><span class="dot"></span><span><span class="path">Šport in prosti čas › Kolesa ›</span> <strong>Treking kolesa</strong></span></div>
+            <div class="suggest-item"><span class="dot"></span><span><span class="path">Šport in prosti čas › Kolesarska oprema ›</span> <strong>Deli in dodatki</strong></span></div>
+          </div>
+          <a href="#" class="t-small bold row gap-4">Izberi drugo kategorijo <span class="i i-16" data-i="right"></span></a>
+        </div>
+
+        <div class="two">
+          <!-- Price -->
+          <div class="field">
+            <label class="label">Cena<span class="req">*</span></label>
+            <div class="input"><span>120</span><span class="suffix">€</span></div>
+            <label class="checkbox t-small"><span class="box"></span>Cena po dogovoru</label>
+          </div>
+          <!-- Location -->
+          <div class="field">
+            <label class="label">Lokacija prevzema<span class="req">*</span></label>
+            <div class="input"><span class="i subtle" data-i="pin"></span><span>Ljubljana, Trnovo</span></div>
+            <span class="help">Prikazano bo samo naselje, ne točen naslov.</span>
+          </div>
+        </div>
+
+        <!-- Condition -->
+        <div class="field">
+          <span class="label">Stanje<span class="req">*</span></span>
+          <div class="seg">
+            <span class="seg-item">Novo</span>
+            <span class="seg-item">Rabljeno — kot novo</span>
+            <span class="seg-item on">Rabljeno</span>
+            <span class="seg-item">Za dele / okvarjeno</span>
+          </div>
+        </div>
+
+        <!-- Description (optional) -->
+        <div class="field">
+          <label class="label">Opis<span class="opt">(neobvezno)</span></label>
+          <div class="textarea">Kolo je bilo redno servisirano, nazadnje oktobra 2026 (nove zavore in veriga). Ima prtljažnik, blatnike in LED luči na dinamo. Manjše praske na okvirju, sicer brezhibno. Velikost okvirja M (za višino 165–180 cm).</div>
+          <span class="help">Dober opis odgovori na vprašanja kupcev, preden jih postavijo: starost, napake, priložena oprema.</span>
+        </div>
+      </div>
+
+      <div class="form-foot">
+        <button class="btn btn-ghost">Shrani kot osnutek</button>
+        <button class="btn btn-primary btn-lg">Naprej: Fotografije<span class="i" data-i="next"></span></button>
+      </div>
+    </section>
+
+    <!-- Live preview -->
+    <aside class="col gap-16">
+      <div class="col gap-8">
+        <span class="label">Predogled v rezultatih iskanja</span>
+        <div class="card preview" style="overflow:hidden">
+          <div class="photo"><div class="col gap-8" style="align-items:center"><span class="i photo-icon" data-i="camera" style="width:40px;height:40px"></span><span class="t-small muted">Fotografije dodaš v 2. koraku</span></div></div>
+          <div class="col gap-8" style="padding:16px">
+            <div class="row between"><span class="badge badge-sell">Prodam</span><span class="t-price" style="font-size:1.25rem">120 €</span></div>
+            <span class="t-h3">Mestno kolo Rog Ljubljana, 28", 3 prestave</span>
+            <div class="facts row gap-8"><span class="fact" style="display:inline-flex;height:26px;padding:0 8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);font-size:.8125rem;color:var(--text-muted);align-items:center">Rabljeno</span></div>
+            <span class="t-small muted row gap-4"><span class="i i-16" data-i="pin"></span>Ljubljana, Trnovo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad col gap-12">
+        <span class="t-h3">Za objavo še potrebuješ</span>
+        <div class="checklist">
+          <div><span class="ok"><span class="i i-16" data-i="check" data-sw="3"></span></span>Vrsta oglasa, naslov in kategorija</div>
+          <div><span class="ok"><span class="i i-16" data-i="check" data-sw="3"></span></span>Cena, lokacija in stanje</div>
+          <div><span class="todo"></span><span>Vsaj 1 fotografija <span class="subtle">(2. korak)</span></span></div>
+        </div>
+      </div>
+
+      <div class="note note-tip">
+        <span class="i" data-i="bulb"></span>
+        <div>Oglas lahko kadarkoli posodobiš. Popravek cene ali opisa ne spremeni datuma prve objave.</div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="icons.js"></script>
+</body>
+</html>

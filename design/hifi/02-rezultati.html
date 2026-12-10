@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>02 — Rezultati iskanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .hsearch { display: flex; gap: 8px; flex: 1; max-width: 620px; }
+  .layout { display: grid; grid-template-columns: 288px 1fr; gap: 24px; align-items: start; padding: 24px 0 56px; }
+  .side { padding: 0; }
+  .side-sec { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .slider { position: relative; height: 24px; margin: 4px 10px 0; }
+  .slider .track { position: absolute; top: 10px; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--border); }
+  .slider .fill  { position: absolute; top: 10px; left: 0; width: 40%; height: 4px; border-radius: 2px; background: var(--primary-700); }
+  .slider .knob  { position: absolute; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 2px solid var(--primary-700); box-shadow: var(--shadow-sm); transform: translateX(-50%); }
+  .tree { display: flex; flex-direction: column; gap: 2px; font-size: .9375rem; }
+  .tree a { color: var(--text); display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 6px; }
+  .tree a.on { background: var(--primary-50); color: var(--primary-800); font-weight: 600; }
+  .tree .sub { padding-left: 20px; }
+
+  .result { display: grid; grid-template-columns: 208px 1fr auto; gap: 20px; padding: 16px; }
+  .result .photo { width: 208px; height: 156px; }
+  .result-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .result-title { font-size: 1.0625rem; line-height: 1.5rem; font-weight: 600; color: var(--text); }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fact { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); font-size: .8125rem; color: var(--text-muted); }
+  .meta { display: flex; align-items: center; gap: 16px; font-size: .8125rem; color: var(--text-muted); margin-top: auto; }
+  .meta span { display: inline-flex; align-items: center; gap: 4px; }
+  .result-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
+  .pager { display: flex; justify-content: center; gap: 8px; padding-top: 8px; }
+  .pg { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); font-weight: 600; font-size: .9375rem; }
+  .pg.on { background: var(--primary-700); border-color: var(--primary-700); color: #fff; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="#"><span class="logo-mark">o</span>oglasnik</a>
+    <div class="hsearch">
+      <div class="input grow"><span class="i subtle" data-i="search"></span><span>iPhone 13 128 GB</span></div>
+      <button class="btn btn-primary"><span class="i" data-i="search"></span>Išči</button>
+    </div>
+    <nav class="nav">
+      <a class="nav-link" href="#"><span class="i" data-i="heart"></span>Shranjeno</a>
+      <a class="nav-link" href="#"><span class="i" data-i="user"></span>Prijava</a>
+      <a class="btn btn-primary" href="#" style="margin-left:8px"><span class="i" data-i="plus"></span>Objavi oglas</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="col gap-12" style="padding-top: 24px">
+    <div class="crumbs"><a href="#">Domov</a><span class="i i-16" data-i="right"></span><a href="#">Tehnologija</a><span class="i i-16" data-i="right"></span><span class="cur">Mobilni telefoni</span></div>
+    <div class="row between">
+      <div class="row gap-12" style="align-items: baseline">
+        <h1 class="t-h1">Rezultati za »iPhone 13 128 GB«</h1>
+        <span class="t-body muted">24 oglasov</span>
+      </div>
+      <div class="row gap-12">
+        <span class="label">Razvrsti</span>
+        <div class="select" style="width:240px"><span>Najnižja cena najprej</span><span class="i subtle" data-i="down"></span></div>
+        <div class="seg" aria-label="Pogled"><span class="seg-item on" style="padding:0 10px" aria-label="Seznam"><span class="i" data-i="list"></span></span><span class="seg-item" style="padding:0 10px" aria-label="Mreža"><span class="i" data-i="grid"></span></span></div>
+      </div>
+    </div>
+    <!-- Active filters are always visible and removable one by one -->
+    <div class="row gap-8" style="flex-wrap: wrap">
+      <span class="t-small muted" style="margin-right:4px">Aktivni filtri:</span>
+      <span class="chip chip-filter">Prodam<span class="x"><span class="i i-16" data-i="x"></span></span></span>
+      <span class="chip chip-filter">Mobilni telefoni<span class="x"><span class="i i-16" data-i="x"></span></span></span>
+      <span class="chip chip-filter">Ljubljana + 20 km<span class="x"><span class="i i-16" data-i="x"></span></span></span>
+      <span class="chip chip-filter">do 200 €<span class="x"><span class="i i-16" data-i="x"></span></span></span>
+      <span class="chip chip-filter">Rabljeno<span class="x"><span class="i i-16" data-i="x"></span></span></span>
+      <a href="#" class="t-small bold" style="margin-left:8px">Počisti vse</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Sidebar filters -->
+    <aside class="card side">
+      <div class="side-sec">
+        <span class="label">Vrsta oglasa</span>
+        <div class="seg full">
+          <span class="seg-item on">Prodam</span><span class="seg-item">Kupim</span><span class="seg-item">Podarim</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="side-sec">
+        <span class="label">Kategorija</span>
+        <div class="tree">
+          <a href="#">Tehnologija <span class="subtle">31</span></a>
+          <a href="#" class="sub on">Mobilni telefoni <span>24</span></a>
+          <a href="#" class="sub">Oprema za telefone <span class="subtle">7</span></a>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="side-sec">
+        <span class="label">Cena</span>
+        <div class="slider"><div class="track"></div><div class="fill"></div><div class="knob" style="left:0"></div><div class="knob" style="left:40%"></div></div>
+        <div class="row gap-8">
+          <div class="input grow"><span class="ph">0</span><span class="suffix">€</span></div>
+          <span class="subtle">–</span>
+          <div class="input grow"><span>200</span><span class="suffix">€</span></div>
+        </div>
+        <label class="checkbox t-small"><span class="box"></span>Vključi »cena po dogovoru«<span class="count">3</span></label>
+      </div>
+      <div class="divider"></div>
+      <div class="side-sec">
+        <span class="label">Stanje</span>
+        <label class="checkbox"><span class="box"></span>Novo<span class="count">2</span></label>
+        <label class="checkbox"><span class="box on"><span class="i i-16" data-i="check" data-sw="3"></span></span>Rabljeno<span class="count">22</span></label>
+        <label class="checkbox"><span class="box"></span>Za dele / okvarjeno<span class="count">0</span></label>
+      </div>
+      <div class="divider"></div>
+      <div class="side-sec">
+        <span class="label">Lokacija</span>
+        <div class="input"><span class="i subtle" data-i="pin"></span><span>Ljubljana</span></div>
+        <div class="select"><span>+ 20 km</span><span class="i subtle" data-i="down"></span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="side-sec">
+        <span class="label">Pomnilnik</span>
+        <div class="row gap-8" style="flex-wrap:wrap">
+          <span class="chip">64 GB</span><span class="chip on">128 GB</span><span class="chip">256 GB</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Results -->
+    <section class="col gap-12" aria-label="Rezultati">
+      <article class="card result">
+        <div class="photo"><div class="phone-back" style="--c:#F1F5F9"><span class="lens2"></span><span class="logo-dot" style="background:rgba(15,23,42,.08)"></span></div></div>
+        <div class="result-main">
+          <div class="row gap-8"><span class="badge badge-sell">Prodam</span></div>
+          <h2 class="result-title">iPhone 13 128 GB, bel — manjša praska na zaslonu</h2>
+          <div class="facts"><span class="fact">Rabljeno</span><span class="fact">128 GB</span><span class="fact"><span class="i i-16" data-i="battery"></span>Baterija 77 %</span></div>
+          <div class="meta"><span><span class="i i-16" data-i="pin"></span>Domžale · 15 km</span><span><span class="i i-16" data-i="calendar"></span>Objavljeno 5. 12. 2026</span></div>
+        </div>
+        <div class="result-side"><span class="t-price">160 €</span><button class="btn btn-secondary btn-icon" aria-label="Shrani"><span class="i" data-i="heart"></span></button></div>
+      </article>
+
+      <article class="card result">
+        <div class="photo"><div class="phone-back" style="--c:#2563EB"><span class="lens2"></span><span class="logo-dot"></span></div></div>
+        <div class="result-main">
+          <div class="row gap-8"><span class="badge badge-sell">Prodam</span><span class="badge badge-neutral"><span class="i i-16" data-i="refresh" style="margin-right:4px"></span>Ponovno objavljen</span></div>
+          <h2 class="result-title">iPhone 13 128GB moder, z ovitkom in polnilcem</h2>
+          <div class="facts"><span class="fact">Rabljeno</span><span class="fact">128 GB</span><span class="fact"><span class="i i-16" data-i="battery"></span>Baterija 79 %</span></div>
+          <div class="meta"><span><span class="i i-16" data-i="pin"></span>Ljubljana, Vič · 5 km</span><span><span class="i i-16" data-i="calendar"></span>Prvič objavljeno 3. 10. 2026</span></div>
+        </div>
+        <div class="result-side"><span class="t-price">180 €</span><button class="btn btn-secondary btn-icon" aria-label="Shrani"><span class="i" data-i="heart"></span></button></div>
+      </article>
+
+      <article class="card result">
+        <div class="photo"><div class="phone-back" style="--c:#B91C1C"><span class="lens2"></span><span class="logo-dot"></span></div></div>
+        <div class="result-main">
+          <div class="row gap-8"><span class="badge badge-sell">Prodam</span></div>
+          <h2 class="result-title">iPhone 13 128 GB, rdeč (PRODUCT)RED — odlično ohranjen</h2>
+          <div class="facts"><span class="fact">Rabljeno — kot novo</span><span class="fact">128 GB</span><span class="fact"><span class="i i-16" data-i="battery"></span>Baterija 86 %</span></div>
+          <div class="meta"><span><span class="i i-16" data-i="pin"></span>Ljubljana, Bežigrad · 3 km</span><span><span class="i i-16" data-i="calendar"></span>Objavljeno 18. 11. 2026</span></div>
+        </div>
+        <div class="result-side"><span class="t-price">195 €</span><button class="btn btn-secondary btn-icon" aria-label="Shrani"><span class="i" data-i="heart"></span></button></div>
+      </article>
+
+      <article class="card result">
+        <div class="photo"><div class="phone-back" style="--c:#1E293B"><span class="lens2" style="background:#0B1220"></span><span class="logo-dot" style="background:rgba(255,255,255,.12)"></span></div></div>
+        <div class="result-main">
+          <div class="row gap-8"><span class="badge badge-sell">Prodam</span></div>
+          <h2 class="result-title">Apple iPhone 13, 128 GB, polnoč (črn)</h2>
+          <div class="facts"><span class="fact">Rabljeno</span><span class="fact">128 GB</span><span class="fact"><span class="i i-16" data-i="battery"></span>Baterija 82 %</span></div>
+          <div class="meta"><span><span class="i i-16" data-i="pin"></span>Ljubljana, Šiška · 4 km</span><span><span class="i i-16" data-i="calendar"></span>Objavljeno 1. 12. 2026</span></div>
+        </div>
+        <div class="result-side"><span class="t-price">199 €</span><button class="btn btn-secondary btn-icon" aria-label="Shrani"><span class="i" data-i="heart"></span></button></div>
+      </article>
+
+      <article class="card result">
+        <div class="photo"><div class="phone-back" style="--c:#4D7C5B"><span class="lens2"></span><span class="logo-dot"></span></div></div>
+        <div class="result-main">
+          <div class="row gap-8"><span class="badge badge-sell">Prodam</span></div>
+          <h2 class="result-title">iPhone 13 128 GB zelen, kupljen v Sloveniji, račun priložen</h2>
+          <div class="facts"><span class="fact">Rabljeno</span><span class="fact">128 GB</span><span class="fact"><span class="i i-16" data-i="battery"></span>Baterija 90 %</span></div>
+          <div class="meta"><span><span class="i i-16" data-i="pin"></span>Ljubljana, Center · 1 km</span><span><span class="i i-16" data-i="calendar"></span>Objavljeno 7. 12. 2026</span></div>
+        </div>
+        <div class="result-side"><span class="t-price">200 €</span><button class="btn btn-secondary btn-icon" aria-label="Shrani"><span class="i" data-i="heart"></span></button></div>
+      </article>
+
+      <div class="pager">
+        <span class="pg"><span class="i" data-i="left"></span></span>
+        <span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">4</span><span class="pg">5</span>
+        <span class="pg"><span class="i" data-i="right"></span></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="icons.js"></script>
+</body>
+</html>

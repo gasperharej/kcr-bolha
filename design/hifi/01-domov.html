@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>01 — Domov in iskanje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .hero { background: linear-gradient(180deg, var(--primary-50) 0%, var(--bg) 100%); padding: 56px 0 40px; }
+  .search-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .search-row { display: flex; gap: 12px; align-items: center; }
+  .filters { padding: 24px; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 24px 32px; border-top: 1px solid var(--border); }
+  .filters-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .range { display: flex; align-items: center; gap: 8px; }
+  .range .input { width: 100%; }
+  .cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .cat { color: var(--text); padding: 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .cat-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--primary-50); color: var(--primary-700); display: grid; place-items: center; }
+  .filters-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="#"><span class="logo-mark">o</span>oglasnik</a>
+    <nav class="nav">
+      <a class="nav-link" href="#"><span class="i" data-i="heart"></span>Shranjeno</a>
+      <a class="nav-link" href="#"><span class="i" data-i="list"></span>Moji oglasi</a>
+      <a class="nav-link" href="#"><span class="i" data-i="user"></span>Prijava</a>
+      <a class="btn btn-primary" href="#" style="margin-left:8px"><span class="i" data-i="plus"></span>Objavi oglas</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container col gap-24">
+    <div class="col gap-8">
+      <h1 class="t-display">Kaj iščeš danes?</h1>
+      <p class="t-body muted" style="font-size:1.125rem">Kupi, prodaj ali podari rabljene predmete v svoji bližini.</p>
+    </div>
+
+    <div class="card" style="box-shadow: var(--shadow)">
+      <div class="search-card">
+        <div class="row gap-16">
+          <span class="label">Prikaži oglase</span>
+          <div class="seg" role="radiogroup" aria-label="Vrsta oglasa">
+            <span class="seg-item on"><span class="i i-16" data-i="tag"></span>Prodam</span>
+            <span class="seg-item"><span class="i i-16" data-i="hand"></span>Kupim</span>
+            <span class="seg-item"><span class="i i-16" data-i="gift"></span>Podarim</span>
+          </div>
+          <span class="t-small subtle">Iščeš predmet za nakup? Izberi »Prodam« — prikažemo samo ponudbe prodajalcev.</span>
+        </div>
+
+        <div class="search-row">
+          <label class="input input-lg focus grow" aria-label="Kaj iščeš">
+            <span class="i i-24 subtle" data-i="search"></span>
+            <span>iPhone 13 128 GB</span>
+          </label>
+          <div class="input input-lg" style="width:260px">
+            <span class="i subtle" data-i="pin"></span>
+            <span>Ljubljana</span>
+            <span class="suffix t-small">+ 20 km</span>
+          </div>
+          <button class="btn btn-secondary btn-lg" aria-expanded="true" style="border-color:var(--primary-700); color:var(--primary-800); background:var(--primary-50)">
+            <span class="i" data-i="sliders"></span>Filtri<span class="badge badge-sell" style="margin-left:2px">3</span>
+          </button>
+          <button class="btn btn-primary btn-lg" style="width:160px"><span class="i" data-i="search"></span>Išči</button>
+        </div>
+      </div>
+
+      <!-- Filter panel (opened with the "Filtri" button) -->
+      <div class="filters">
+        <div class="filters-head">
+          <h2 class="t-h3">Filtri</h2>
+          <button class="btn btn-ghost btn-icon" aria-label="Zapri filtre"><span class="i" data-i="x"></span></button>
+        </div>
+
+        <div class="field">
+          <span class="label">Kategorija</span>
+          <div class="chips">
+            <span class="chip">Vse</span>
+            <span class="chip on"><span class="i i-16" data-i="check"></span>Mobilni telefoni</span>
+            <span class="chip">Računalništvo</span>
+            <span class="chip">Dom in vrt</span>
+            <span class="chip">Šport in prosti čas</span>
+            <span class="chip">Oblačila in obutev</span>
+            <span class="chip">Več …</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Cena (€)</span>
+          <div class="range">
+            <div class="input"><span class="ph">od</span></div>
+            <span class="subtle">–</span>
+            <div class="input"><span>200</span><span class="suffix">€</span></div>
+          </div>
+          <label class="checkbox t-small"><span class="box"></span>Tudi »cena po dogovoru«</label>
+        </div>
+
+        <div class="field">
+          <span class="label">Stanje</span>
+          <label class="checkbox"><span class="box"></span>Novo</label>
+          <label class="checkbox"><span class="box on"><span class="i i-16" data-i="check" data-sw="3"></span></span>Rabljeno</label>
+          <label class="checkbox"><span class="box"></span>Za dele / okvarjeno</label>
+        </div>
+
+        <div class="field">
+          <span class="label">Razvrsti po</span>
+          <div class="select"><span>Najnižja cena najprej</span><span class="i subtle" data-i="down"></span></div>
+          <span class="help">Ponovno objavljeni oglasi se razvrščajo po prvem datumu objave.</span>
+        </div>
+
+        <div class="filters-foot">
+          <div class="note note-tip" style="padding:8px 12px">
+            <span class="i i-16" data-i="info"></span>
+            Filtri ostanejo nastavljeni tudi, ko spremeniš iskalni niz.
+          </div>
+          <div class="row gap-12">
+            <button class="btn btn-ghost">Ponastavi filtre</button>
+            <button class="btn btn-primary">Pokaži 24 oglasov</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container col gap-16" style="padding: 16px 0 56px">
+  <div class="row between">
+    <h2 class="t-h2">Priljubljene kategorije</h2>
+    <a href="#" class="t-small bold row gap-4">Vse kategorije <span class="i i-16" data-i="right"></span></a>
+  </div>
+  <div class="cats">
+    <a class="card cat" href="#"><span class="cat-icon"><span class="i i-24" data-i="smartphone"></span></span><span class="t-h3">Mobilni telefoni</span><span class="t-small muted">4.812 oglasov</span></a>
+    <a class="card cat" href="#"><span class="cat-icon"><span class="i i-24" data-i="laptop"></span></span><span class="t-h3">Računalništvo</span><span class="t-small muted">6.230 oglasov</span></a>
+    <a class="card cat" href="#"><span class="cat-icon"><span class="i i-24" data-i="home"></span></span><span class="t-h3">Dom in vrt</span><span class="t-small muted">12.904 oglasov</span></a>
+    <a class="card cat" href="#"><span class="cat-icon"><span class="i i-24" data-i="bike"></span></span><span class="t-h3">Kolesa</span><span class="t-small muted">2.367 oglasov</span></a>
+    <a class="card cat" href="#"><span class="cat-icon"><span class="i i-24" data-i="shirt"></span></span><span class="t-h3">Oblačila in obutev</span><span class="t-small muted">8.115 oglasov</span></a>
+    <a class="card cat" href="#"><span class="cat-icon"><span class="i i-24" data-i="car"></span></span><span class="t-h3">Avto-moto</span><span class="t-small muted">9.548 oglasov</span></a>
+  </div>
+</section>
+
+<script src="icons.js"></script>
+</body>
+</html>

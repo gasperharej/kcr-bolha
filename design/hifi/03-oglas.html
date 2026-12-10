@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>03 — Podrobnosti oglasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .hsearch { display: flex; gap: 8px; flex: 1; max-width: 620px; }
+  .layout { display: grid; grid-template-columns: 1fr 400px; gap: 32px; align-items: start; padding: 16px 0 56px; }
+  .gallery { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .main-photo { height: 480px; }
+  .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: var(--shadow); display: grid; place-items: center; color: var(--text); }
+  .counter { position: absolute; right: 16px; bottom: 16px; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,.72); color: #fff; font-size: .8125rem; font-weight: 600; }
+  .thumbs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .thumb { height: 88px; border: 2px solid transparent; }
+  .thumb.on { border-color: var(--primary-700); }
+  .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .spec { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: .9375rem; }
+  .spec dt { color: var(--text-muted); }
+  .spec dd { font-weight: 600; text-align: right; }
+  .meta-list { display: flex; flex-direction: column; gap: 10px; font-size: .9375rem; color: var(--text-muted); }
+  .meta-list > div { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: #E0E7FF; color: #3730A3; display: grid; place-items: center; font-weight: 700; }
+  .sticky { display: flex; flex-direction: column; gap: 16px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="#"><span class="logo-mark">o</span>oglasnik</a>
+    <div class="hsearch">
+      <div class="input grow"><span class="i subtle" data-i="search"></span><span>iPhone 13 128 GB</span></div>
+      <button class="btn btn-primary"><span class="i" data-i="search"></span>Išči</button>
+    </div>
+    <nav class="nav">
+      <a class="nav-link" href="#"><span class="i" data-i="heart"></span>Shranjeno</a>
+      <a class="nav-link" href="#"><span class="i" data-i="user"></span>Prijava</a>
+      <a class="btn btn-primary" href="#" style="margin-left:8px"><span class="i" data-i="plus"></span>Objavi oglas</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="row between" style="padding-top: 20px">
+    <a href="#" class="btn btn-ghost" style="padding-left:0"><span class="i" data-i="back"></span>Nazaj na rezultate (24)</a>
+    <div class="crumbs"><a href="#">Domov</a><span class="i i-16" data-i="right"></span><a href="#">Tehnologija</a><span class="i i-16" data-i="right"></span><a href="#">Mobilni telefoni</a><span class="i i-16" data-i="right"></span><span class="cur">Apple iPhone</span></div>
+  </div>
+
+  <div class="layout">
+    <!-- Left: photos + details -->
+    <div class="col gap-24">
+      <div class="card gallery">
+        <div class="photo main-photo">
+          <div class="phone-back" style="--c:#B91C1C"><span class="lens2"></span><span class="logo-dot"></span></div>
+          <span class="nav-arrow" style="left:16px" aria-label="Prejšnja slika"><span class="i i-24" data-i="left"></span></span>
+          <span class="nav-arrow" style="right:16px" aria-label="Naslednja slika"><span class="i i-24" data-i="right"></span></span>
+          <span class="counter">1 / 6</span>
+        </div>
+        <div class="thumbs">
+          <div class="photo thumb on"><div class="phone-back" style="--c:#B91C1C"><span class="lens2"></span></div></div>
+          <div class="photo thumb"><div class="phone-back" style="--c:#0F172A"></div></div>
+          <div class="photo thumb"><div class="phone-back" style="--c:#B91C1C;transform:rotate(90deg)"></div></div>
+          <div class="photo thumb"><span class="i i-32 photo-icon" data-i="battery"></span></div>
+          <div class="photo thumb"><span class="i i-32 photo-icon" data-i="bag"></span></div>
+          <div class="photo thumb"><span class="i i-32 photo-icon" data-i="image"></span></div>
+        </div>
+      </div>
+
+      <section class="card card-pad col gap-16">
+        <h2 class="t-h2">Podrobnosti</h2>
+        <dl class="specs">
+          <div class="spec"><dt>Stanje</dt><dd>Rabljeno — kot novo</dd></div>
+          <div class="spec"><dt>Pomnilnik</dt><dd>128 GB</dd></div>
+          <div class="spec"><dt>Zdravje baterije</dt><dd>86 %</dd></div>
+          <div class="spec"><dt>Barva</dt><dd>Rdeča (PRODUCT)RED</dd></div>
+          <div class="spec"><dt>Model</dt><dd>iPhone 13 (osnovni)</dd></div>
+          <div class="spec"><dt>Garancija</dt><dd>Ne</dd></div>
+        </dl>
+      </section>
+
+      <section class="card card-pad col gap-12">
+        <h2 class="t-h2">Opis</h2>
+        <p class="t-body" style="max-width: 68ch">Prodam iPhone 13 s 128 GB, kupljen novembra 2022 pri slovenskem operaterju. Ves čas je bil v ovitku in z zaščitnim steklom, zato na zaslonu in hrbtni strani ni prask. Telefon je odklenjen za vsa omrežja, Face ID in vse kamere delujejo brezhibno.</p>
+        <p class="t-body" style="max-width: 68ch">Priložim originalno škatlo, kabel USB-C–Lightning in silikonski ovitek. Ogled in prevzem v Ljubljani (Bežigrad), po dogovoru tudi pošiljanje po pošti.</p>
+      </section>
+    </div>
+
+    <!-- Right: price, contact, seller -->
+    <aside class="sticky">
+      <div class="card card-pad col gap-16">
+        <div class="row between"><span class="badge badge-sell">Prodam</span><span class="t-caption subtle">ID oglasa 1048213</span></div>
+        <h1 class="t-h1" style="font-size:1.5rem;line-height:2rem">iPhone 13 128 GB, rdeč (PRODUCT)RED — odlično ohranjen</h1>
+        <div class="row gap-12" style="align-items: baseline"><span class="t-price-lg">195 €</span><span class="t-small muted">Cena je fiksna</span></div>
+        <div class="meta-list">
+          <div><span class="i" data-i="pin"></span>Ljubljana, Bežigrad · 3 km od tebe</div>
+          <div><span class="i" data-i="calendar"></span>Objavljeno 18. 11. 2026 · prvič objavljeno istega dne</div>
+          <div><span class="i" data-i="eye"></span>214 ogledov · 9 shranitev</div>
+        </div>
+        <div class="col gap-8" style="margin-top:4px">
+          <button class="btn btn-primary btn-lg btn-block"><span class="i" data-i="message"></span>Pošlji sporočilo</button>
+          <div class="row gap-8">
+            <button class="btn btn-secondary grow"><span class="i" data-i="phone"></span>Pokaži telefon</button>
+            <button class="btn btn-secondary grow"><span class="i" data-i="heart"></span>Shrani</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad col gap-16">
+        <div class="row gap-12">
+          <span class="avatar">MK</span>
+          <div class="col">
+            <span class="t-h3">Matej K.</span>
+            <span class="t-small muted">Na oglasniku od 2019 · 14 aktivnih oglasov</span>
+          </div>
+        </div>
+        <div class="meta-list" style="font-size:.875rem">
+          <div><span class="i i-16" data-i="clock"></span>Običajno odgovori v nekaj urah</div>
+          <div><span class="i i-16" data-i="shield"></span>Telefonska številka potrjena</div>
+        </div>
+        <a href="#" class="t-small bold">Vsi oglasi prodajalca</a>
+      </div>
+
+      <div class="note note-info">
+        <span class="i" data-i="info"></span>
+        <div><strong>Varen nakup:</strong> predmet si oglej v živo, preden plačaš. Nikoli ne pošiljaj predplačila neznancem.</div>
+      </div>
+      <a href="#" class="t-small subtle row gap-8" style="color:var(--text-muted)"><span class="i i-16" data-i="flag"></span>Prijavi neustrezen oglas</a>
+    </aside>
+  </div>
+</main>
+
+<script src="icons.js"></script>
+</body>
+</html>
