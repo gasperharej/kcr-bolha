@@ -2,33 +2,38 @@
    Barvo ali velikost spremeniš tu in se spremeni povsod. */
 
 :root {
-  /* Barve – Figma */
-  --c-besedilo: #000000;
-  --c-besedilo-2: #3d3d3d;
-  --c-ozadje: #ffffff;
-  --c-polje: #f7f7f7; /* iskalna vrstica, vnosna polja, čipi */
-  --c-polje-rob: #d9d9d9; /* rob iskalne vrstice */
-  --c-rob-temen: #373737; /* rob čipov in potrditvenih polj */
-  --c-panel: #eaeaea; /* paneli in kartice */
-  --c-panel-rob: #9e9e9e;
-  --c-temna: #222222; /* gumb za iskanje, glavni gumbi */
-  --c-drsnik: #464646;
-  --c-izbrano: #d9efff; /* izbran čip */
-  --c-izbrano-rob: #0260dc;
-  --c-zelena: #74ff5b; /* »Kontaktiraj!« */
-  --c-zelena-rob: #02ff20;
-  --c-kljukica: #44ff57; /* obkljukano polje */
-  --c-kljukica-rob: #19ca2a;
-  --c-povezava: #1c33ff;
-  --c-rdeca: #e00000; /* ikona »počisti« (Figma #ff0000, malo temnejša zaradi kontrasta) */
-  --c-slika-ozadje: #bebebe;
-  --c-puscica: #d9d9d9;
-  --c-izbrana-slicica: #2998eb;
-  /* Figma ima #858585 – za zadosten kontrast (WCAG AA) je nekoliko temnejša */
-  --c-placeholder: #6b6b6b;
-  --c-napaka: #b00020;
-  --c-napaka-ozadje: #fdecee;
-  --c-fokus: #0260dc;
+  /* Barve */
+  --c-besedilo: #1a1a1a;
+  --c-besedilo-2: #4b5053;
+  --c-ozadje: #f2f2f2;
+  --c-polje: #ffffff;
+  --c-polje-rob: #d8d8d8;
+  --c-rob-temen: #70777b;
+  --c-panel: #ffffff;
+  --c-glava: #f9f9f9;
+  --c-panel-rob: #c6c9ca;
+  --c-temna: #086582;
+  --c-poudarek: #19a7d8;
+  --c-poudarek-hover: #36b6e0;
+  --c-izbrano-hover: #c9e8f4;
+  --c-kontakt: #067492;
+  --c-kontakt-rob: #04536a;
+  --c-kontakt-hover: #065e77;
+  --c-uspeh: #236449;
+  --c-drsnik: #757c80;
+  --c-izbrano: #e6f1f5;
+  --c-izbrano-rob: #067492;
+  --c-kljukica: #c7e9f4;
+  --c-kljukica-rob: #367487;
+  --c-povezava: #086582;
+  --c-rdeca: #b62439;
+  --c-slika-ozadje: #e3e7e9;
+  --c-puscica: #d8d8d8;
+  --c-izbrana-slicica: #067492;
+  --c-placeholder: #575f64;
+  --c-napaka: #a51e39;
+  --c-napaka-ozadje: #fcebee;
+  --c-fokus: #067492;
 
   /* Pisava – Inter */
   --pisava: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -45,7 +50,7 @@
   --r: 12px; /* zaobljenost (Figma ~12 px) */
   --r-s: 6px;
   --rob: 1px;
-  --senca: 0 8px 24px rgb(0 0 0 / 0.12);
+  --senca: 0 8px 24px rgb(26 26 26 / 0.12);
   --sirina: 1280px;
   --visina-vnosa: 56px; /* Figma: iskalna vrstica 540 × 56 */
 }
