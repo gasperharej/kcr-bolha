@@ -21,6 +21,7 @@ describe('normaliziraj', () => {
   it('odstrani šumnike, velike črke in ločila', () => {
     expect(normaliziraj('Šport in PROSTI čas!')).toBe('sport in prosti cas');
     expect(normaliziraj('IPHONE 8_64 gb')).toBe('iphone 8 64 gb');
+    expect(normaliziraj("Levi's 501")).toBe('levis 501');
   });
 });
 

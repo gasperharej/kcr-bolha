@@ -1,7 +1,7 @@
 // Stran z rezultati iskanja (Figma: query): panel »Filtri« levo, kartice oglasov desno.
 // Vsi iskalni pogoji so v URL-ju, zato gumb »Nazaj« in osvežitev strani ohranita rezultate.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import KarticaOglasa from '../components/KarticaOglasa.jsx';
 import PanelFiltrov from '../components/PanelFiltrov.jsx';
@@ -20,6 +20,20 @@ import {
 } from '../lib/iskanje.js';
 import { vsiOglasi } from '../lib/shramba.js';
 
+// Seznam prikazujemo po delih, da je stran pregledna in hitra tudi pri veliko zadetkih.
+const NA_STRAN = 20;
+const KLJUC_PRIKAZANIH = 'kcr-bolha:prikazanih';
+
+/** Koliko oglasov je bilo prikazanih za ta iskanja (da gumb »Nazaj« z oglasa ne skrije že odprtih). */
+function shranjenoPrikazanih(iskanje) {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(KLJUC_PRIKAZANIH) ?? 'null');
+    return s?.iskanje === iskanje ? s.stevilo : NA_STRAN;
+  } catch {
+    return NA_STRAN;
+  }
+}
+
 export default function RezultatiStran() {
   const [params, setParams] = useSearchParams();
   const pogoji = izParametrov(params);
@@ -29,13 +43,37 @@ export default function RezultatiStran() {
   const poRazdalji = pogoji.razvrsti === 'najblizje';
   const [filtriOdprti, setFiltriOdprti] = useState(false);
 
+  const iskanje = params.toString();
+  const [prikaz, setPrikaz] = useState(() => ({ iskanje, stevilo: shranjenoPrikazanih(iskanje) }));
+  // Novo iskanje ali spremenjen filter: spet začnemo s prvimi oglasi.
+  if (prikaz.iskanje !== iskanje) setPrikaz({ iskanje, stevilo: NA_STRAN });
+  const prikazanih = prikaz.iskanje === iskanje ? prikaz.stevilo : NA_STRAN;
+  const prviNovi = useRef(null);
+
+  useEffect(() => {
+    sessionStorage.setItem(KLJUC_PRIKAZANIH, JSON.stringify(prikaz));
+  }, [prikaz]);
+
+  function prikaziVec() {
+    prviNovi.current = zadetki[prikazanih]?.id ?? null;
+    setPrikaz({ iskanje, stevilo: prikazanih + NA_STRAN });
+  }
+
+  // Po »Prikaži več« premaknemo fokus na prvi novi oglas (pomembno za tipkovnico in bralnike zaslona).
+  useEffect(() => {
+    if (!prviNovi.current) return;
+    document.querySelector(`#oglas-${prviNovi.current}-naslov a`)?.focus();
+    prviNovi.current = null;
+  }, [prikazanih]);
+
   const spremeni = (novi) => setParams(vParametre(novi), { replace: true });
 
+  const imeKategorije = pogoji.kategorije.length === 1 ? najdiKategorijo(pogoji.kategorije[0])?.ime : null;
   const naslov = pogoji.q
     ? `Rezultati za »${pogoji.q}«`
     : pogoji.prodajalec
       ? `Oglasi prodajalca ${pogoji.prodajalec}`
-      : 'Vsi oglasi';
+      : (imeKategorije ?? (pogoji.kategorije.length > 1 ? 'Oglasi v izbranih kategorijah' : 'Vsi oglasi'));
 
   useEffect(() => {
     document.title = `${naslov} – Oglasnik`;
@@ -139,13 +177,26 @@ export default function RezultatiStran() {
         )}
 
         {zadetki.length > 0 ? (
-          <ol className="seznam-oglasov">
-            {zadetki.map((o) => (
-              <li key={o.id}>
-                <KarticaOglasa oglas={o} razdalja={poRazdalji ? razdaljaDoOglasa(o, izhodisce) : null} />
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="seznam-oglasov">
+              {zadetki.slice(0, prikazanih).map((o) => (
+                <li key={o.id}>
+                  <KarticaOglasa oglas={o} razdalja={poRazdalji ? razdaljaDoOglasa(o, izhodisce) : null} />
+                </li>
+              ))}
+            </ol>
+            {zadetki.length > prikazanih && (
+              <div className="rezultati__vec">
+                <p className="namig">
+                  Prikazanih {prikazanih} od {zadetki.length}
+                </p>
+                <button type="button" className="gumb gumb--obroba" onClick={prikaziVec}>
+                  Prikaži več oglasov
+                  <Ikona ime="dol" velikost={18} />
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="prazno">
             <Ikona ime="lupa" velikost={48} debelina={1.5} />

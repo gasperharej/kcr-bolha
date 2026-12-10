@@ -10,6 +10,7 @@ export function normaliziraj(besedilo = '') {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/['’]/g, '') // »Levi's« → »levis«
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 }

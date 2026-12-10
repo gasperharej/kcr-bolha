@@ -13,6 +13,7 @@ export const KATEGORIJE = [
       { id: 'racunalniki', ime: 'Računalniki', kljucne: ['prenosnik', 'laptop', 'pc', 'macbook', 'monitor', 'tablica'] },
       { id: 'konzole-in-igre', ime: 'Konzole in igre', kljucne: ['playstation', 'ps4', 'ps5', 'xbox', 'nintendo', 'igrica'] },
       { id: 'tv-in-avdio', ime: 'TV in avdio', kljucne: ['televizor', 'zvočnik', 'radio', 'gramofon'] },
+      { id: 'foto-in-video', ime: 'Foto in video', kljucne: ['fotoaparat', 'objektiv', 'kamera', 'canon', 'nikon', 'polaroid'] },
     ],
   },
   {

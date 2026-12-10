@@ -1,5 +1,6 @@
 // Testni (mock) oglasi za prototip. Prvi trije oglasi so prepisani iz Figma zaslonov
 // (iskanje »iphone 8«), ostali so izmišljeni, da lahko preizkusimo iskanje, filtre in razvrščanje.
+// Večina oglasov po vseh kategorijah je v oglasi-dodatni.js.
 //
 // Polja:
 //   vrsta        'prodam' | 'kupim'
@@ -16,8 +17,10 @@ import joze4 from '../assets/img/iphone8-joze-4.webp';
 import joze5 from '../assets/img/iphone8-joze-5.webp';
 import jozica from '../assets/img/iphone8-jozica.webp';
 import jaka from '../assets/img/iphone8-jaka.webp';
+import { DODATNI_OGLASI } from './oglasi-dodatni.js';
 
-export const OGLASI = [
+// Oglasi, na katerih temeljijo naloge za testiranje (iPhone 8 iz Figme) in testi iskanja.
+const OSNOVNI_OGLASI = [
   {
     id: '16810672',
     vrsta: 'prodam',
@@ -355,3 +358,5 @@ export const OGLASI = [
     slike: [],
   },
 ];
+
+export const OGLASI = [...OSNOVNI_OGLASI, ...DODATNI_OGLASI];
