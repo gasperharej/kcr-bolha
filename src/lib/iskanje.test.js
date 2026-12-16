@@ -4,15 +4,20 @@ import { describe, expect, it } from 'vitest';
 import { OGLASI } from '../data/oglasi.js';
 import {
   PRIVZETO,
+  RAZVRSTITVE,
+  aktivniPogoji,
+  analizaPraznih,
   izParametrov,
   normaliziraj,
   poisci,
+  poisciZRazsiritvijo,
   predlagajKategorije,
   razvrsti,
   ustrezaPoizvedbi,
   vParametre,
 } from './iskanje.js';
-import { formatCena, formatDatum, steviloOglasov } from './format.js';
+import { formatCena, formatDatum, preberiCeno, relativniCas, steviloOglasov } from './format.js';
+import { krajPoImenu, razdaljaDoOglasa } from './lokacija.js';
 
 const isci = (pogoji) => poisci(OGLASI, { ...PRIVZETO, ...pogoji });
 const naslovi = (oglasi) => oglasi.map((o) => o.naslov);
@@ -64,10 +69,43 @@ describe('poisci', () => {
     expect(rez.every((o) => o.cena === null)).toBe(true);
   });
 
-  it('filtrira po lokaciji (Ljubljana zajame vse četrti)', () => {
-    const rez = isci({ kraj: 'ljubljana' });
-    expect(rez.length).toBeGreaterThan(1);
-    expect(rez.every((o) => o.kraj.startsWith('Ljubljana'))).toBe(true);
+  it('filtrira po lokaciji: zračna razdalja do kraja oglasa <= izbrana razdalja', () => {
+    const ljubljana = krajPoImenu('Ljubljana');
+    const rez = isci({ lokacija: { kraj: ljubljana, radijKm: 25 } });
+    expect(rez.length).toBeGreaterThan(10);
+    expect(rez.every((o) => razdaljaDoOglasa(o, ljubljana) <= 25)).toBe(true);
+    expect(naslovi(rez)).not.toContain(naslovi(isci({ q: 'maribor' }))[0]);
+  });
+
+  it('večja razdalja nikoli ne vrne manj oglasov (Šiška 5 → 10 → 25 → 50 km → vsa Slovenija)', () => {
+    const siska = krajPoImenu('Ljubljana Šiška');
+    const stevila = [5, 10, 25, 50, null].map((radijKm) => isci({ lokacija: { kraj: siska, radijKm } }).length);
+    expect(stevila).toEqual([...stevila].sort((a, b) => a - b));
+    expect(stevila.at(-1)).toBe(isci({}).length);
+  });
+
+  it('»Vsa Slovenija« ne izloči nobenega oglasa', () => {
+    expect(isci({ lokacija: { kraj: krajPoImenu('Koper'), radijKm: null } }).length).toBe(isci({}).length);
+  });
+
+  it('»Samo s fotografijami« skrije vse oglase brez fotografije in nobenega drugega', () => {
+    const vsi = isci({ vrsta: 'vse' });
+    const sFoto = isci({ vrsta: 'vse', foto: true });
+    expect(sFoto.every((o) => o.slike.length > 0)).toBe(true);
+    expect(sFoto.length).toBe(vsi.filter((o) => o.slike.length > 0).length);
+    expect(sFoto.length).toBeLessThan(vsi.length);
+  });
+
+  it('filtrira po podkategoriji', () => {
+    const rez = isci({ podkategorije: ['kolesa'] });
+    expect(rez.length).toBeGreaterThan(0);
+    expect(rez.every((o) => o.podkategorija === 'kolesa')).toBe(true);
+  });
+
+  it('podkategorija zoži samo svojo kategorijo', () => {
+    const rez = isci({ kategorije: ['sport', 'dom'], podkategorije: ['kolesa'] });
+    expect(rez.some((o) => o.kategorija === 'dom')).toBe(true);
+    expect(rez.filter((o) => o.kategorija === 'sport').every((o) => o.podkategorija === 'kolesa')).toBe(true);
   });
 
   it('filtrira po kategoriji', () => {
@@ -88,7 +126,63 @@ describe('poisci', () => {
   });
 });
 
+describe('iskanje po lastnostih in ključnih besedah', () => {
+  it('»rabljen telefon« najde rabljene telefone, čeprav »rabljen« ni v naslovu', () => {
+    const rez = isci({ q: 'rabljen telefon' });
+    expect(rez.length).toBeGreaterThan(0);
+    expect(rez.every((o) => o.stanje === 'rabljeno' || normaliziraj(o.naslov + ' ' + o.opis).includes('rablj'))).toBe(true);
+    expect(rez.some((o) => !normaliziraj(o.naslov + ' ' + o.opis).includes('rablj'))).toBe(true);
+  });
+
+  it('»podarim« najde oglase s ceno 0', () => {
+    const rez = isci({ q: 'podarim' });
+    expect(rez.length).toBeGreaterThan(0);
+    expect(rez.some((o) => o.cena === 0)).toBe(true);
+  });
+
+  it('ključne besede podkategorij uporabi samo, ko navadno iskanje nič ne najde', () => {
+    const navadno = poisciZRazsiritvijo(OGLASI, { ...PRIVZETO, q: 'iphone' });
+    expect(navadno.poKljucnih).toBe(false);
+    const { zadetki, poKljucnih } = poisciZRazsiritvijo(OGLASI, { ...PRIVZETO, q: 'skuter' });
+    expect(poisci(OGLASI, { ...PRIVZETO, q: 'skuter' })).toEqual([]);
+    expect(poKljucnih).toBe(true);
+    expect(zadetki.length).toBeGreaterThan(0);
+    expect(zadetki.every((o) => o.podkategorija === 'motorji')).toBe(true);
+  });
+});
+
+describe('prazno stanje', () => {
+  const pogoji = { ...PRIVZETO, q: 'iphone', filtri: ['unikatno'], od: '200', do: '600' };
+
+  it('pove, kateri pogoj je kriv, in predlaga odstranitev z največ zadetki', () => {
+    expect(isci(pogoji)).toEqual([]);
+    const a = analizaPraznih(OGLASI, pogoji);
+    expect(a.aktivni.map((p) => p.kljuc)).toEqual(['cena', 'f:unikatno']);
+    expect(a.predlogi.length).toBeGreaterThan(0);
+    expect(a.predlogi[0].kljuc).toBe('f:unikatno');
+    expect(a.predlogi.map((p) => p.stevilo)).toEqual([...a.predlogi.map((p) => p.stevilo)].sort((x, y) => y - x));
+    expect(a.steviloBrezFiltrov).toBe(isci({ q: 'iphone' }).length);
+  });
+
+  it('za lokacijo predlaga naslednjo večjo razdaljo, ki ima zadetke', () => {
+    const p = { ...PRIVZETO, q: 'iphone', lokacija: { kraj: krajPoImenu('Kočevje'), radijKm: 5 } };
+    if (isci(p).length > 0) return; // podatki so se spremenili – test ni več smiseln
+    const { razdalja } = analizaPraznih(OGLASI, p);
+    expect(razdalja).not.toBeNull();
+    expect(razdalja.stevilo).toBe(isci({ ...p, lokacija: { ...p.lokacija, radijKm: razdalja.radijKm } }).length);
+  });
+
+  it('čip »Samo s fotografijami« ni med aktivnimi čipi (ima svoj gumb)', () => {
+    expect(aktivniPogoji({ ...PRIVZETO, foto: true }).find((p) => p.kljuc === 'foto').brezCipa).toBe(true);
+  });
+});
+
 describe('razvrsti', () => {
+  it('ima edinstvene načine razvrščanja', () => {
+    const id = RAZVRSTITVE.map((r) => r.id);
+    expect(new Set(id).size).toBe(id.length);
+  });
+
   it('»Najnovejše« upošteva datum PRVE objave, ne osvežitve', () => {
     const rez = isci({ q: 'iphone 8', razvrsti: 'najnovejse' });
     // »IPHONE 8« (prva objava 12. 2., osvežen 9. 12.) mora biti zadnji
@@ -117,6 +211,11 @@ describe('razvrsti', () => {
 describe('URL parametri', () => {
   it('pretvorba v parametre in nazaj ohrani pogoje', () => {
     const pogoji = { ...PRIVZETO, q: 'iphone 8', kategorije: ['elektronika'], do: '100', filtri: ['rabljeno'], razvrsti: 'najcenejse' };
+    expect(izParametrov(vParametre(pogoji))).toEqual(pogoji);
+  });
+  it('zapiše podkategorije in filter fotografij', () => {
+    const pogoji = { ...PRIVZETO, podkategorije: ['kolesa'], foto: true };
+    expect(vParametre(pogoji).toString()).toBe('pod=kolesa&foto=1');
     expect(izParametrov(vParametre(pogoji))).toEqual(pogoji);
   });
   it('privzetih vrednosti ne zapiše', () => {
@@ -151,9 +250,23 @@ describe('format', () => {
     expect(formatCena(0)).toBe('Podarim');
     expect(formatCena(null)).toBe('Po dogovoru');
   });
-  it('datum kot v Figmi', () => {
-    expect(formatDatum('2026-10-18')).toBe('18.10.2026');
-    expect(formatDatum('2026-02-12')).toBe('12.2.2026');
+  it('datum kot v Figmi (s presledki po slovenskem pravopisu)', () => {
+    expect(formatDatum('2026-10-18')).toBe('18. 10. 2026');
+    expect(formatDatum('2026-02-12')).toBe('12. 2. 2026');
+  });
+  it('relativni čas', () => {
+    expect(relativniCas('2026-12-10', '2026-12-10')).toBe('danes');
+    expect(relativniCas('2026-12-09', '2026-12-10')).toBe('včeraj');
+    expect(relativniCas('2026-12-08', '2026-12-10')).toBe('pred 2 dnevoma');
+    expect(relativniCas('2026-11-02', '2026-12-10')).toBe('pred 38 dnevi');
+  });
+  it('prebere vneseno ceno', () => {
+    expect(preberiCeno('450')).toBe(450);
+    expect(preberiCeno('450,50')).toBe(450.5);
+    expect(preberiCeno('1.200')).toBe(1200);
+    expect(preberiCeno('1 200 €')).toBe(1200);
+    expect(preberiCeno('dogovor')).toBeNull();
+    expect(preberiCeno('')).toBeNull();
   });
   it('slovenska dvojina in množina', () => {
     expect(steviloOglasov(1)).toBe('1 oglas');

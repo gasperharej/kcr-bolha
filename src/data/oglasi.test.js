@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { OGLASI } from './oglasi.js';
 import { najdiPodkategorijo } from './kategorije.js';
-import { koordinateKraja } from './kraji.js';
+import { koordinateKraja, KRAJI } from './kraji.js';
 import { STANJA } from '../lib/format.js';
 
 const DANES = '2026-12-10';
@@ -29,6 +29,17 @@ describe('testni oglasi', () => {
     expect(o.naslov.length).toBeLessThanOrEqual(70);
     expect(o.opis.length).toBeGreaterThanOrEqual(20);
     expect(o.slike.every((s) => typeof s === 'string' && s.length > 0)).toBe(true);
+  });
+
+  it('seznam krajev ima edinstvena imena, štirimestne poštne številke in koordinate v Sloveniji', () => {
+    const imena = KRAJI.map((k) => k.ime);
+    expect(new Set(imena).size).toBe(imena.length);
+    for (const k of KRAJI) {
+      expect(k.posta, k.ime).toMatch(/^\d{4}$/);
+      expect(k.lat > 45.4 && k.lat < 46.9 && k.lon > 13.3 && k.lon < 16.7, k.ime).toBe(true);
+    }
+    expect(imena).toContain('Novo mesto');
+    expect(imena).not.toContain('Novo Mesto');
   });
 
   it('isti prodajalec ima vse oglase v istem kraju in z enakim statusom', () => {
