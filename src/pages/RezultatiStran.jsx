@@ -1,23 +1,30 @@
-// Stran z rezultati iskanja (Figma: query): panel »Filtri« levo, kartice oglasov desno.
-// Vsi iskalni pogoji so v URL-ju, zato gumb »Nazaj« in osvežitev strani ohranita rezultate.
+// Stran z rezultati iskanja (Figma D03, D04): panel »Filtri« levo, kartice oglasov desno.
+// Nad seznamom sta vedno vidna čip lokacije in preklop »Samo s fotografijami«.
+// Pogoji iskanja so v URL-ju (gumb »Nazaj« in osvežitev ohranita rezultate),
+// lokacija pa je trajna nastavitev uporabnika (LokacijaKontekst).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import KarticaOglasa from '../components/KarticaOglasa.jsx';
-import PanelFiltrov from '../components/PanelFiltrov.jsx';
 import Ikona from '../components/Ikona.jsx';
-import { najdiKategorijo } from '../data/kategorije.js';
-import { formatCena, steviloOglasov } from '../lib/format.js';
+import IzbiraLokacije from '../components/IzbiraLokacije.jsx';
+import KarticaOglasa from '../components/KarticaOglasa.jsx';
+import { useLokacija } from '../components/LokacijaKontekst.jsx';
+import PanelFiltrov from '../components/PanelFiltrov.jsx';
+import { najdiKategorijo, najdiPodkategorijo } from '../data/kategorije.js';
+import { OGLAS, stevilo } from '../lib/besedilo.js';
+import { steviloOglasov } from '../lib/format.js';
 import {
-  FILTRI,
-  PRIVZETO,
   RAZVRSTITVE,
+  aktivniPogoji,
+  analizaPraznih,
+  brezFiltrov,
   izParametrov,
   izhodisceZa,
-  poisci,
+  poisciZRazsiritvijo,
   razdaljaDoOglasa,
   vParametre,
 } from '../lib/iskanje.js';
+import { opisRazdalje } from '../lib/lokacija.js';
 import { vsiOglasi } from '../lib/shramba.js';
 
 // Seznam prikazujemo po delih, da je stran pregledna in hitra tudi pri veliko zadetkih.
@@ -34,16 +41,91 @@ function shranjenoPrikazanih(iskanje) {
   }
 }
 
+/** Prazno stanje (D04): pove, kateri pogoj je izločil zadetke, in ponudi popravek z enim klikom. */
+function PraznoStanje({ oglasi, pogoji, spremeni }) {
+  const a = useMemo(() => analizaPraznih(oglasi, pogoji), [oglasi, pogoji]);
+  const { lokacija } = pogoji;
+  const omejenaLokacija = lokacija && lokacija.radijKm !== null;
+
+  const opisi = a.aktivni.map((p) => p.opis);
+  if (omejenaLokacija) opisi.push(`do ${lokacija.radijKm} km od kraja ${lokacija.kraj.ime}`);
+
+  let pojasnilo;
+  if (pogoji.q && a.steviloZaPoizvedbo === 0) pojasnilo = `Za »${pogoji.q}« nismo našli nobenega oglasa, niti v vsej Sloveniji.`;
+  else if (pogoji.q) pojasnilo = `Za »${pogoji.q}« imamo v vsej Sloveniji ${stevilo(a.steviloZaPoizvedbo, OGLAS)}, a noben ne ustreza vsem pogojem hkrati: ${opisi.join(', ')}.`;
+  else pojasnilo = `Noben oglas ne ustreza vsem pogojem hkrati: ${opisi.join(', ')}.`;
+
+  // Predlogi, razvrščeni po številu zadetkov (največ trije).
+  const predlogi = a.predlogi.map((p) => ({
+    kljuc: p.kljuc,
+    napis: `Odstrani »${p.ime}«`,
+    stevilo: p.stevilo,
+    izvedi: () => spremeni({ ...pogoji, ...p.odstrani }),
+  }));
+  if (a.razdalja) {
+    predlogi.push({
+      kljuc: 'razdalja',
+      napis: a.razdalja.radijKm === null ? 'Išči po vsej Sloveniji' : `Povečaj razdaljo na ${opisRazdalje(a.razdalja.radijKm)}`,
+      stevilo: a.razdalja.stevilo,
+      izvedi: () => spremeni({ ...pogoji, lokacija: { ...lokacija, radijKm: a.razdalja.radijKm } }),
+    });
+  }
+  predlogi.sort((x, y) => y.stevilo - x.stevilo);
+  const prikazani = predlogi.slice(0, 3);
+  const ponudiPocisti = a.aktivni.length > 1 && a.steviloBrezFiltrov > 0;
+
+  return (
+    <div className="panel prazno">
+      <span className="prazno__ikona" aria-hidden="true">
+        <Ikona ime="lupaX" velikost={28} />
+      </span>
+      <h2 className="prazno__naslov">{opisi.length ? 'Ni oglasov, ki bi ustrezali vsem filtrom' : 'Ni zadetkov'}</h2>
+      <p className="prazno__pojasnilo">{pojasnilo}</p>
+
+      {(prikazani.length > 0 || ponudiPocisti) && (
+        <>
+          <p className="prazno__poskusi">Poskusite tole:</p>
+          <div className="prazno__gumbi">
+            {prikazani.map((p) => (
+              <button key={p.kljuc} type="button" className="gumb gumb--sekundarni gumb--m" onClick={p.izvedi}>
+                {p.kljuc === 'razdalja' ? <Ikona ime="lokacija" velikost={18} /> : <Ikona ime="x" velikost={18} />}
+                {p.napis} ({stevilo(p.stevilo, OGLAS)})
+              </button>
+            ))}
+            {ponudiPocisti && (
+              <button type="button" className="gumb gumb--sekundarni gumb--m" onClick={() => spremeni(brezFiltrov(pogoji))}>
+                Počisti vse filtre ({stevilo(a.steviloBrezFiltrov, OGLAS)})
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {pogoji.q && (
+        <div className="prazno__nasveti">
+          <p>Ali poiščite drugače:</p>
+          <ul>
+            <li>preverite črkovanje, npr. »iphone« namesto »ifone«,</li>
+            <li>uporabite splošnejši izraz, npr. »telefon« namesto »iphone 8 64 gb«.</li>
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function RezultatiStran() {
   const [params, setParams] = useSearchParams();
-  const pogoji = izParametrov(params);
+  const { lokacija, nastavi } = useLokacija();
+  const izUrl = useMemo(() => izParametrov(params), [params]);
+  const pogoji = useMemo(() => ({ ...izUrl, lokacija }), [izUrl, lokacija]);
   const oglasi = useMemo(() => vsiOglasi(), []);
-  const zadetki = poisci(oglasi, pogoji);
+  const { zadetki, poKljucnih } = useMemo(() => poisciZRazsiritvijo(oglasi, pogoji), [oglasi, pogoji]);
   const izhodisce = izhodisceZa(pogoji);
-  const poRazdalji = pogoji.razvrsti === 'najblizje';
+  const pokaziRazdaljo = lokacija.radijKm !== null || pogoji.razvrsti === 'najblizje';
   const [filtriOdprti, setFiltriOdprti] = useState(false);
 
-  const iskanje = params.toString();
+  const iskanje = params.toString() + '|' + lokacija.kraj.ime + lokacija.radijKm;
   const [prikaz, setPrikaz] = useState(() => ({ iskanje, stevilo: shranjenoPrikazanih(iskanje) }));
   // Novo iskanje ali spremenjen filter: spet začnemo s prvimi oglasi.
   if (prikaz.iskanje !== iskanje) setPrikaz({ iskanje, stevilo: NA_STRAN });
@@ -66,51 +148,44 @@ export default function RezultatiStran() {
     prviNovi.current = null;
   }, [prikazanih]);
 
-  const spremeni = (novi) => setParams(vParametre(novi), { replace: true });
+  /** Spremeni pogoje: lokacija gre v LokacijaKontekst, ostalo v URL. */
+  function spremeni(novi) {
+    const { lokacija: novaLokacija, ...ostalo } = novi;
+    if (novaLokacija && novaLokacija !== lokacija) nastavi(novaLokacija);
+    setParams(vParametre(ostalo), { replace: true });
+  }
 
-  const imeKategorije = pogoji.kategorije.length === 1 ? najdiKategorijo(pogoji.kategorije[0])?.ime : null;
+  const enaKategorija = pogoji.kategorije.length === 1 ? najdiKategorijo(pogoji.kategorije[0])?.ime : null;
+  const enaPodkategorija = pogoji.podkategorije.length === 1 ? najdiPodkategorijo(pogoji.podkategorije[0])?.podkategorija.ime : null;
   const naslov = pogoji.q
     ? `Rezultati za »${pogoji.q}«`
     : pogoji.prodajalec
       ? `Oglasi prodajalca ${pogoji.prodajalec}`
-      : (imeKategorije ?? (pogoji.kategorije.length > 1 ? 'Oglasi v izbranih kategorijah' : 'Vsi oglasi'));
+      : (enaPodkategorija ?? enaKategorija ?? (pogoji.kategorije.length > 1 ? 'Oglasi v izbranih kategorijah' : 'Vsi oglasi'));
 
   useEffect(() => {
-    document.title = `${naslov} – Oglasnik`;
+    document.title = `${naslov} – Boljša`;
   }, [naslov]);
 
-  // Aktivni pogoji kot »čipi« z gumbom ×, da jih lahko uporabnik posamič odstrani.
-  const aktivni = [];
-  pogoji.kategorije.forEach((k) =>
-    aktivni.push({ ime: najdiKategorijo(k)?.ime ?? k, odstrani: { kategorije: pogoji.kategorije.filter((x) => x !== k) } }),
-  );
-  if (pogoji.od !== '' || pogoji.do !== '') {
-    const od = pogoji.od !== '' ? `od ${formatCena(Number(pogoji.od))}` : '';
-    const doC = pogoji.do !== '' ? `do ${formatCena(Number(pogoji.do))}` : '';
-    aktivni.push({ ime: `Cena ${od} ${doC}`.replace(/\s+/g, ' ').trim(), odstrani: { od: '', do: '' } });
-  }
-  if (pogoji.kraj) aktivni.push({ ime: `Lokacija: ${pogoji.kraj}`, odstrani: { kraj: '' } });
-  if (pogoji.vrsta !== 'prodam') aktivni.push({ ime: pogoji.vrsta === 'kupim' ? 'Samo »kupim«' : 'Prodam in kupim', odstrani: { vrsta: 'prodam' } });
-  pogoji.filtri.forEach((f) =>
-    aktivni.push({ ime: FILTRI.find((x) => x.id === f)?.ime ?? f, odstrani: { filtri: pogoji.filtri.filter((x) => x !== f) } }),
-  );
-  if (pogoji.prodajalec) aktivni.push({ ime: `Prodajalec: ${pogoji.prodajalec}`, odstrani: { prodajalec: '' } });
-
-  const steviloFiltrov = pogoji.filtri.length + (pogoji.vrsta !== 'prodam' ? 1 : 0);
+  const aktivni = aktivniPogoji(pogoji).filter((p) => !p.brezCipa);
+  const steviloFiltrov = pogoji.filtri.length + pogoji.kategorije.length + pogoji.podkategorije.length + (pogoji.vrsta !== 'prodam' ? 1 : 0) + (pogoji.od !== '' || pogoji.do !== '' ? 1 : 0);
+  const podobneKategorije = poKljucnih
+    ? [...new Set(zadetki.map((o) => najdiPodkategorijo(o.podkategorija)?.podkategorija.ime).filter(Boolean))].slice(0, 3)
+    : [];
 
   return (
     <div className="rezultati">
       <div className="rezultati__stranski">
         <button
           type="button"
-          className="gumb gumb--obroba rezultati__filtri-gumb"
+          className="gumb gumb--sekundarni gumb--m rezultati__filtri-gumb"
           aria-expanded={filtriOdprti}
           aria-controls="panel-filtrov"
           onClick={() => setFiltriOdprti((o) => !o)}
         >
           <Ikona ime="filter" velikost={20} />
-          Filtri{steviloFiltrov > 0 && <span className="znacka">{steviloFiltrov}</span>}
-          <Ikona ime={filtriOdprti ? 'gor' : 'dol'} velikost={18} />
+          Filtri{steviloFiltrov > 0 && <span className="stevilka">{steviloFiltrov}</span>}
+          <Ikona ime={filtriOdprti ? 'gor' : 'dol'} velikost={20} />
         </button>
         <div id="panel-filtrov" className={`rezultati__filtri ${filtriOdprti ? 'je-odprto' : ''}`}>
           <PanelFiltrov pogoji={pogoji} oglasi={oglasi} onSpremeni={spremeni} />
@@ -129,51 +204,63 @@ export default function RezultatiStran() {
           </div>
           <div className="rezultati__razvrsti">
             <label htmlFor="razvrsti">Razvrsti:</label>
-            <select
-              id="razvrsti"
-              className="vnos izbirnik"
-              value={pogoji.razvrsti}
-              onChange={(e) => spremeni({ ...pogoji, razvrsti: e.target.value })}
-            >
-              {RAZVRSTITVE.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.ime}
-                </option>
-              ))}
-            </select>
+            <div className="izbirnik">
+              <select id="razvrsti" value={pogoji.razvrsti} onChange={(e) => spremeni({ ...pogoji, razvrsti: e.target.value })}>
+                {RAZVRSTITVE.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.ime}
+                  </option>
+                ))}
+              </select>
+              <Ikona ime="dol" velikost={20} />
+            </div>
           </div>
         </div>
 
-        {poRazdalji && (
-          <p className="namig rezultati__namig">
-            <Ikona ime="lokacija" velikost={18} /> Razdalje so izračunane od kraja <strong>{izhodisce.ime}</strong>
-            {!pogoji.kraj && ' (privzeta lokacija – drug kraj vpiši pod »Več možnosti«)'}.
-          </p>
-        )}
+        <div className="rezultati__orodja">
+          <IzbiraLokacije pogoji={izUrl} oglasi={oglasi} />
+          <button
+            type="button"
+            className="cip cip--preklop"
+            aria-pressed={pogoji.foto}
+            onClick={() => spremeni({ ...pogoji, foto: !pogoji.foto })}
+          >
+            <Ikona ime={pogoji.foto ? 'kljukica' : 'kamera'} velikost={18} debelina={pogoji.foto ? 2.6 : 2} />
+            Samo s fotografijami
+          </button>
+        </div>
 
         {aktivni.length > 0 && (
-          <ul className="aktivni" aria-label="Uporabljeni pogoji">
-            {aktivni.map((a) => (
-              <li key={a.ime}>
-                <button type="button" className="cip cip--aktiven" onClick={() => spremeni({ ...pogoji, ...a.odstrani })}>
-                  {a.ime}
-                  <Ikona ime="x" velikost={16} debelina={2.6} />
-                  <span className="vidno-skrito">(odstrani)</span>
-                </button>
-              </li>
-            ))}
+          <div className="aktivni">
+            <span className="aktivni__oznaka" id="aktivni-oznaka">
+              Aktivni filtri:
+            </span>
+            <ul aria-labelledby="aktivni-oznaka">
+              {aktivni.map((a) => (
+                <li key={a.kljuc}>
+                  <button type="button" className="cip cip--aktiven" onClick={() => spremeni({ ...pogoji, ...a.odstrani })}>
+                    {a.ime}
+                    <Ikona ime="x" velikost={16} debelina={2.4} />
+                    <span className="vidno-skrito">(odstrani)</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
             {aktivni.length > 1 && (
-              <li>
-                <button
-                  type="button"
-                  className="gumb gumb--besedilo"
-                  onClick={() => spremeni({ ...PRIVZETO, q: pogoji.q, razvrsti: pogoji.razvrsti })}
-                >
-                  Počisti vse
-                </button>
-              </li>
+              <button type="button" className="gumb gumb--besedilni gumb--m" onClick={() => spremeni(brezFiltrov(pogoji))}>
+                Počisti vse
+              </button>
             )}
-          </ul>
+          </div>
+        )}
+
+        {poKljucnih && zadetki.length > 0 && (
+          <p className="sporocilo-polje sporocilo-polje--info">
+            <Ikona ime="info" velikost={20} />
+            <span>
+              Noben oglas ne vsebuje besed »{pogoji.q}«. Prikazujemo podobne oglase iz kategorij: {podobneKategorije.join(', ')}.
+            </span>
+          </p>
         )}
 
         {zadetki.length > 0 ? (
@@ -181,33 +268,24 @@ export default function RezultatiStran() {
             <ol className="seznam-oglasov">
               {zadetki.slice(0, prikazanih).map((o) => (
                 <li key={o.id}>
-                  <KarticaOglasa oglas={o} razdalja={poRazdalji ? razdaljaDoOglasa(o, izhodisce) : null} />
+                  <KarticaOglasa oglas={o} razdalja={pokaziRazdaljo ? razdaljaDoOglasa(o, izhodisce) : null} />
                 </li>
               ))}
             </ol>
             {zadetki.length > prikazanih && (
               <div className="rezultati__vec">
-                <p className="namig">
+                <p className="polje__pomoc">
                   Prikazanih {prikazanih} od {zadetki.length}
                 </p>
-                <button type="button" className="gumb gumb--obroba" onClick={prikaziVec}>
+                <button type="button" className="gumb gumb--sekundarni" onClick={prikaziVec}>
                   Prikaži več oglasov
-                  <Ikona ime="dol" velikost={18} />
+                  <Ikona ime="dol" velikost={20} />
                 </button>
               </div>
             )}
           </>
         ) : (
-          <div className="prazno">
-            <Ikona ime="lupa" velikost={48} debelina={1.5} />
-            <h2>Ni oglasov, ki bi ustrezali vsem pogojem.</h2>
-            <p>Poskusi z drugačnim ali krajšim iskalnim nizom ali odstrani kakšen filter.</p>
-            {aktivni.length > 0 && (
-              <button type="button" className="gumb gumb--temen" onClick={() => spremeni({ ...PRIVZETO, q: pogoji.q })}>
-                Odstrani vse filtre
-              </button>
-            )}
-          </div>
+          <PraznoStanje oglasi={oglasi} pogoji={pogoji} spremeni={spremeni} />
         )}
       </section>
     </div>

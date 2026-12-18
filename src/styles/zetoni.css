@@ -1,56 +1,94 @@
-/* Oblikovni žetoni (design tokens), prebrani iz izvoženih plasti v Figmi.
-   Barvo ali velikost spremeniš tu in se spremeni povsod. */
+/* Oblikovni žetoni Boljše – enaki kot spremenljivke in slogi besedila v Figmi
+   (koncno/oblikovanje/tokens.css). Barvo ali velikost spremeniš tu in se spremeni povsod.
+   Vse barve besedila imajo na svojem ozadju kontrast vsaj 4,5 : 1 (WCAG AA),
+   robovi kontrolnikov vsaj 3 : 1. */
 
 :root {
-  /* Barve */
-  --c-besedilo: #1a1a1a;
-  --c-besedilo-2: #4b5053;
-  --c-ozadje: #f2f2f2;
-  --c-polje: #ffffff;
-  --c-polje-rob: #d8d8d8;
-  --c-rob-temen: #70777b;
-  --c-panel: #ffffff;
-  --c-glava: #f9f9f9;
-  --c-panel-rob: #c6c9ca;
-  --c-temna: #086582;
-  --c-poudarek: #19a7d8;
-  --c-poudarek-hover: #36b6e0;
-  --c-izbrano-hover: #c9e8f4;
-  --c-kontakt: #067492;
-  --c-kontakt-rob: #04536a;
-  --c-kontakt-hover: #065e77;
-  --c-uspeh: #236449;
-  --c-drsnik: #757c80;
-  --c-izbrano: #e6f1f5;
-  --c-izbrano-rob: #067492;
-  --c-kljukica: #c7e9f4;
-  --c-kljukica-rob: #367487;
-  --c-povezava: #086582;
-  --c-rdeca: #b62439;
-  --c-slika-ozadje: #e3e7e9;
-  --c-puscica: #d8d8d8;
-  --c-izbrana-slicica: #067492;
-  --c-placeholder: #575f64;
-  --c-napaka: #a51e39;
-  --c-napaka-ozadje: #fcebee;
-  --c-fokus: #067492;
+  /* Barve – besedilo */
+  --besedilo: #111827;
+  --besedilo-2: #4b5563;
+  --besedilo-3: #6b7280;
+  --besedilo-na-poudarku: #ffffff;
 
-  /* Pisava – Inter */
+  /* Barve – ozadja in robovi */
+  --ozadje-stran: #f5f6f8;
+  --ozadje-povrsina: #ffffff;
+  --ozadje-blago: #f3f4f6;
+  --rob-vnos: #868e99;
+  --rob-blag: #e5e7eb;
+
+  /* Poudarek (oranžna) – samo za glavno dejanje zaslona */
+  --poudarek: #c2410c;
+  --poudarek-hover: #9a3412;
+  --poudarek-blag: #fff7ed;
+  --poudarek-svetel: #fdba74;
+
+  /* Stanja */
+  --napaka: #b91c1c;
+  --napaka-ozadje: #fef2f2;
+  --uspeh: #166534;
+  --uspeh-ozadje: #dcfce7;
+  --info: #1e40af;
+  --info-ozadje: #eff6ff;
+  --opozorilo: #9a3412;
+  --opozorilo-ozadje: #fff7ed;
+  --fokus: #1d4ed8;
+
+  /* Razmiki (mreža 4 px) */
+  --r4: 4px;
+  --r8: 8px;
+  --r12: 12px;
+  --r16: 16px;
+  --r24: 24px;
+  --r32: 32px;
+  --r48: 48px;
+  --r64: 64px;
+
+  /* Zaobljenost */
+  --zaobljeno-xs: 4px;
+  --zaobljeno-s: 8px;
+  --zaobljeno-m: 12px;
+  --zaobljeno-polno: 999px;
+
+  /* Sence */
+  --senca-nizka: 0 1px 2px rgb(17 24 39 / 0.06), 0 1px 3px rgb(17 24 39 / 0.1);
+  --senca-srednja: 0 4px 6px -1px rgb(17 24 39 / 0.1), 0 2px 4px -2px rgb(17 24 39 / 0.06);
+  --senca-visoka: 0 20px 40px -8px rgb(17 24 39 / 0.25);
+
+  /* Pisava in mreža */
   --pisava: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vsebnik: 1200px; /* 12 stolpcev × 78 px + 11 × 24 px */
+  --zlebi: 24px;
 
-  /* Velikosti pisave (Figma, 1×) – na manjših zaslonih se zmanjšajo */
-  --fs-xs: 0.875rem; /* 14 */
-  --fs-s: 1rem; /* 16 */
-  --fs-m: 1.125rem; /* 18 – podatki na kartici, drobtine, opis */
-  --fs-l: 1.25rem; /* 20 – filtri */
-  --fs-xl: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem); /* 28 – naslov kartice, »Filtri« */
-  --fs-xxl: clamp(1.625rem, 1.2rem + 1.2vw, 2rem); /* 32 – naslov oglasa, cena */
+  /* Velikosti kontrolnikov */
+  --kontrolnik-l: 48px;
+  --kontrolnik-m: 40px;
+  --vrstica-izbire: 44px; /* potrditveno polje, izbirni gumb – najmanjša tarča za prst */
+  --obroc-fokusa: 3px solid var(--fokus);
 
-  /* Razmiki in oblike */
-  --r: 12px; /* zaobljenost (Figma ~12 px) */
-  --r-s: 6px;
-  --rob: 1px;
-  --senca: 0 8px 24px rgb(26 26 26 / 0.12);
-  --sirina: 1280px;
-  --visina-vnosa: 56px; /* Figma: iskalna vrstica 540 × 56 */
+  /* Slogi besedila (Figma) – pisava: debelina velikost/višina vrstice */
+  --t-display: 700 40px/48px var(--pisava);
+  --t-h1: 600 32px/40px var(--pisava);
+  --t-h2: 600 24px/32px var(--pisava);
+  --t-h3: 600 18px/26px var(--pisava);
+  --t-kartica: 600 16px/24px var(--pisava);
+  --t-telo-l: 400 18px/28px var(--pisava);
+  --t-telo: 400 16px/24px var(--pisava);
+  --t-telo-krepko: 600 16px/24px var(--pisava);
+  --t-oznaka: 500 14px/20px var(--pisava);
+  --t-meta: 400 14px/20px var(--pisava);
+  --t-znacka: 600 13px/18px var(--pisava);
+  --t-gumb: 600 16px/24px var(--pisava);
+  --t-cena-l: 700 32px/40px var(--pisava);
+  --t-cena-m: 700 20px/28px var(--pisava);
+}
+
+/* Na telefonu manjši naslovi (Figma: Mobile/Display, H1, H2). */
+@media (max-width: 640px) {
+  :root {
+    --t-display: 700 28px/36px var(--pisava);
+    --t-h1: 600 24px/32px var(--pisava);
+    --t-h2: 600 20px/28px var(--pisava);
+    --t-cena-l: 700 28px/36px var(--pisava);
+  }
 }
